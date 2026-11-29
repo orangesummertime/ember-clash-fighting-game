@@ -1,12 +1,11 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Ember Clash (Node 22, standard library only): the game is this directory's game/ folder, plain
+// static files a desktop browser loads offline (game/index.html and its ES modules, no library and
+// no network request), and the program hands it in. It copies game/ and screenshots/ from beside
+// this file to /output and writes /output/dossier.json, the summary the judge reads, with the
+// vendored make.fun library. The game itself is Ember Clash, an original two-player fighting game:
+// Sola, the Ember Blade, duels Nix, the Frost Warden, on a sunset mountain stage, with health bars,
+// a 60-second timer, best-of-three rounds, light and heavy strikes, meter-powered special
+// projectiles, blocking, hit sparks, hitstop and screen shake, and a CPU opponent for Nix.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -50,6 +49,31 @@ try {
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
 }
+
+// ---- Ember Clash: hand-in summary ----
+// Ember Clash is the fighting game this entry hands in: game/ holds its static files,
+// screenshots/ its four renders, and dossier.json the summary the judge reads. Once the
+// dossier is written, count what went out and print one line about it, so a local run
+// shows the hand-in is whole.
+
+function emberClashSummary(outDir: string): string {
+  const gameFiles: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const child = join(dir, entry.name);
+      if (entry.isDirectory()) walk(child);
+      else if (entry.isFile()) gameFiles.push(child);
+    }
+  };
+  walk(join(outDir, 'game'));
+  const shots = existsSync(join(outDir, 'screenshots'))
+    ? readdirSync(join(outDir, 'screenshots')).filter((name) => !name.startsWith('.')).sort()
+    : [];
+  const dossierBytes = lstatSync(join(outDir, 'dossier.json')).size;
+  return `ember-clash: handed in ${gameFiles.length} game files, ${shots.length} screenshots (${shots.join(', ')}) and dossier.json (${dossierBytes} bytes)`;
+}
+
+if (existsSync(join(out, 'dossier.json'))) console.log(emberClashSummary(out));
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
